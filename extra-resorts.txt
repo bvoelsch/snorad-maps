@@ -1,0 +1,2 @@
+# Extra resorts to include beyond the Colorado auto-discovery.
+# One OSM id per line: osm-way-N or osm-relation-N. '#' starts a comment.
