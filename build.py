@@ -22,6 +22,7 @@ ENDPOINTS = ["https://overpass-api.de/api/interpreter",
 USER_AGENT = "snorad-maps-builder (+https://github.com/bvoelsch/snorad-maps)"
 RELEASE_URL = "https://github.com/bvoelsch/snorad-maps/releases/download/packs/"
 BACKOFFS = [30, 60, 120]
+_preferred = 0  # index into ENDPOINTS of the last server that answered
 SLEEP_BETWEEN = 5
 METERS_PER_DEG_LAT = 111_320.0
 OSM_ID = re.compile(r"^osm-(way|relation)-(\d+)$")
@@ -97,12 +98,15 @@ def post(endpoint, query, timeout=180):
 
 def run_query(query, label):
     """Query with retries; returns parsed JSON or None."""
+    global _preferred
     attempts = len(BACKOFFS) + 1
     for i in range(attempts):
-        ep = ENDPOINTS[i % len(ENDPOINTS)]
+        ep = ENDPOINTS[(_preferred + i) % len(ENDPOINTS)]
         status, body = post(ep, query)
         ok, retry, reason = classify_response(status, body)
         if ok:
+            # Stick with a server that works for the rest of the run.
+            _preferred = ENDPOINTS.index(ep)
             return json.loads(body)
         print(f"  [{label}] attempt {i + 1}/{attempts} via {ep}: {reason}", file=sys.stderr)
         if not retry or i == attempts - 1:
