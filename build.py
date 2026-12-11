@@ -60,6 +60,7 @@ def pack_query(south, west, north, east, resort_id=None) -> str:
             f'relation["piste:type"~"^(downhill|nordic|skitour)$"]{box};'
             f'way["aerialway"]{box};'
             f'relation["route"="piste"]{box};'
+            f'way["highway"]{box};'
             f'{resort});out geom;')
 
 

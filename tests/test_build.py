@@ -11,6 +11,7 @@ EXPECTED = ('[out:json][timeout:60];(way["piste:type"~"^(downhill|nordic|skitour
             'relation["piste:type"~"^(downhill|nordic|skitour)$"](39.60128,-105.90302,39.65460,-105.84576);'
             'way["aerialway"](39.60128,-105.90302,39.65460,-105.84576);'
             'relation["route"="piste"](39.60128,-105.90302,39.65460,-105.84576);'
+            'way["highway"](39.60128,-105.90302,39.65460,-105.84576);'
             'way(461239598););out geom;')
 
 
