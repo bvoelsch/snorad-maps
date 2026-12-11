@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
 ENDPOINTS = ["https://overpass-api.de/api/interpreter",
+             "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
              "https://overpass.private.coffee/api/interpreter"]
 USER_AGENT = "snorad-maps-builder (+https://github.com/bvoelsch/snorad-maps)"
 RELEASE_URL = "https://github.com/bvoelsch/snorad-maps/releases/download/packs/"
@@ -64,7 +65,7 @@ def pack_query(south, west, north, east, resort_id=None) -> str:
 def classify_response(status, body: str):
     """Return (ok, retryable, reason). status None = network error/timeout."""
     if status is None:
-        return False, True, "network error or timeout"
+        return False, True, f"network error or timeout ({body[:160]})"
     if status in (429, 502, 503, 504):
         return False, True, f"HTTP {status}"
     if status != 200:
@@ -90,8 +91,8 @@ def post(endpoint, query, timeout=180):
             return r.status, r.read().decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode("utf-8", "replace")
-    except (urllib.error.URLError, TimeoutError, OSError):
-        return None, ""
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return None, f"{type(e).__name__}: {e}"
 
 
 def run_query(query, label):
